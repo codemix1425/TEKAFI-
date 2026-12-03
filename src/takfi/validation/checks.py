@@ -35,9 +35,10 @@ def served_within_demand(t: dict) -> list[str]:
     return bad
 
 
-def debits_follow_plan_rules(t: dict) -> list[str]:
-    """Replay every debit against the grants table: kind, validity, order, balance."""
-    cats = catalog.load_all()
+def debits_follow_plan_rules(t: dict, rule_overrides: dict | None = None) -> list[str]:
+    """Replay every debit against the grants table: kind, validity, order, balance.
+    rule_overrides: the same overrides the run was generated with (manifest.json)."""
+    cats = catalog.load_all(rule_overrides=rule_overrides)
     subs = t["subscriptions"].merge(t["customers"], on="customer_id").set_index("customer_id")
     grants = t["allowance_grants"].set_index("grant_id")
     periods = t["truth_periods"].set_index(["customer_id", "period_start"])
@@ -156,7 +157,11 @@ def sample_customers(tables: dict, n: int, seed: int = 0) -> dict:
     return {k: (df[df.customer_id.isin(keep)] if "customer_id" in df.columns else df) for k, df in tables.items()}
 
 
-def run_all(tables: dict, heavy_sample: int | None = None) -> dict[str, list[str]]:
+def run_all(tables: dict, heavy_sample: int | None = None, rule_overrides: dict | None = None) -> dict[str, list[str]]:
     """All checks. With heavy_sample, the replay checks run on that many random customers."""
     small = sample_customers(tables, heavy_sample) if heavy_sample else tables
-    return {check.__name__: check(small if check in HEAVY else tables) for check in ALL}
+    out = {}
+    for check in ALL:
+        data = small if check in HEAVY else tables
+        out[check.__name__] = (check(data, rule_overrides) if check is debits_follow_plan_rules else check(data))
+    return out

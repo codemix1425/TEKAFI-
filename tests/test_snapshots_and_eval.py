@@ -94,8 +94,8 @@ def test_metrics_count_one_alert_per_cycle_before_the_deficit():
     t = pd.to_datetime(["2027-01-01 00:00", "2027-01-01 06:00", "2027-01-02 12:00", "2027-01-03 00:00"])
     deficit = pd.Timestamp("2027-01-03 00:00")
     s = pd.DataFrame({"customer_id": ["A"] * 4 + ["B"] * 4, "cycle_index": 1, "t": list(t) * 2,
-                      "first_deficit_at": [deficit] * 4 + [pd.NaT] * 4})
-    s = s.assign(already_deficit=False)
+                      "event_at": [deficit] * 4 + [pd.NaT] * 4})
+    s = s.assign(already_event=False)
     alert = pd.Series([False, True, True, False, False, False, True, False])
     r = score(s, alert)  # A alerted 42h ahead, B is a false alert
     assert (r["alerts"], r["deficit_cycles"]) == (2, 1)
@@ -103,6 +103,58 @@ def test_metrics_count_one_alert_per_cycle_before_the_deficit():
 
 
 def test_labels(tables):
-    snaps = attach_labels(build_snapshots(observed(tables)), tables["truth_cycles"])
-    assert not (snaps.deficit_ahead & snaps.already_deficit).any()
-    assert (snaps.hours_to_deficit.dropna() >= 0).all()
+    obs = observed(tables)
+    snaps = attach_labels(build_snapshots(obs), tables["truth_cycles"], obs["usage_records"])
+    assert not (snaps.event_ahead & snaps.already_event).any()
+    assert (snaps.hours_to_event.dropna() >= 0).all()
+    assert snaps.event_at.equals(snaps.first_exhaustion_at)
+
+
+def test_exhaustion_label_is_observable_and_matches_the_simulated_deficit(tables):
+    """The target is built from observed records only, and agrees with the hidden deficit."""
+    from takfi.evaluation.labels import exhaustion_events
+    ex = exhaustion_events(observed(tables)["usage_records"])
+    c = tables["truth_cycles"].merge(ex, on=["customer_id", "cycle_index"], how="left")
+    both = c.first_deficit_at.notna() & c.first_exhaustion_at.notna()
+    agree = (c.first_deficit_at.notna() == c.first_exhaustion_at.notna()).mean()
+    assert agree > 0.95
+    gap = (c.first_exhaustion_at - c.first_deficit_at)[both].abs().dt.total_seconds() / 3600
+    assert (gap <= 6).mean() > 0.95
+
+
+def test_deficit_target_still_available_for_analysis(tables):
+    snaps = attach_labels(build_snapshots(observed(tables)), tables["truth_cycles"], target="deficit")
+    assert snaps.event_at.equals(snaps.first_deficit_at)
+
+
+def test_scores_reproduce_the_fixed_rules_and_curve_is_monotone(tables):
+    from takfi.evaluation.metrics import pick_threshold, pr_curve
+    from takfi.models.baselines import projection_score, usage_share_score
+    obs = observed(tables)
+    snaps = attach_labels(build_snapshots(obs), tables["truth_cycles"], obs["usage_records"])
+    assert (alert_80(snaps) == (usage_share_score(snaps) >= 0.8)).all()
+    assert (moving_average(snaps) == (projection_score(snaps) > 1)).all()
+    curve = pr_curve(snaps, usage_share_score(snaps), [0.5, 0.7, 0.9])
+    assert curve.alerts.is_monotonic_decreasing and curve.recall_any.is_monotonic_decreasing
+    th = pick_threshold(curve, recall_24h=0.0)
+    assert th in (0.5, 0.7, 0.9)
+
+
+def test_bootstrap_interval_contains_the_point_estimate(tables):
+    from takfi.evaluation.metrics import bootstrap
+    obs = observed(tables)
+    snaps = attach_labels(build_snapshots(obs), tables["truth_cycles"], obs["usage_records"])
+    a = alert_80(snaps)
+    point, ci = score(snaps, a), bootstrap(snaps, a, n=200)
+    for k in ("precision", "recall_24h"):
+        assert ci[k][0] <= point[k] <= ci[k][1]
+
+
+def test_label_audit_counts_both_directions_and_censoring_uses_fit_data_only(tables):
+    from takfi.evaluation.label_audit import agreement, censoring_bias
+    from takfi.evaluation.splits import assign_groups
+    a = agreement(tables)
+    assert a["both"] + a["neither"] + a["deficit_without_exhaustion"] + a["exhaustion_without_deficit"] == a["cycles"]
+    p = censoring_bias(tables)
+    assert not p.customer_id.map(assign_groups(tables["subscriptions"])).eq("test").any()
+    assert (p[~p.censored].served_left == p[~p.censored].demand_left).mean() > 0.95

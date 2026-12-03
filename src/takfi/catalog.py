@@ -92,9 +92,18 @@ def _read(path: Path, model: type[_Offer], key: str, **shared) -> dict:
     return items
 
 
-def load(operator: Operator, directory: Path = CATALOG_DIR) -> Catalog:
+RULE_OVERRIDABLE = ("social_fallback_to_general", "plan_before_addons")
+
+
+def load(operator: Operator, directory: Path = CATALOG_DIR, rule_overrides: dict | None = None) -> Catalog:
+    """rule_overrides: replace ASSUMED rules for a sensitivity run, e.g. {"social_fallback_to_general": False}."""
     folder = directory / operator
-    rules = OperatorRules(**yaml.safe_load((folder / "rules.yaml").read_text(encoding="utf-8")))
+    raw = yaml.safe_load((folder / "rules.yaml").read_text(encoding="utf-8"))
+    for key, value in (rule_overrides or {}).items():
+        if key not in RULE_OVERRIDABLE:
+            raise ValueError(f"rule_overrides: {key} is not one of {RULE_OVERRIDABLE}")
+        raw[key] = value
+    rules = OperatorRules(**raw)
     return Catalog(
         operator=operator,
         rules=rules,
@@ -105,5 +114,5 @@ def load(operator: Operator, directory: Path = CATALOG_DIR) -> Catalog:
     )
 
 
-def load_all(directory: Path = CATALOG_DIR) -> dict[str, Catalog]:
-    return {op: load(op, directory) for op in get_args(Operator)}
+def load_all(directory: Path = CATALOG_DIR, rule_overrides: dict | None = None) -> dict[str, Catalog]:
+    return {op: load(op, directory, rule_overrides) for op in get_args(Operator)}

@@ -38,7 +38,7 @@ CHUNK = 250  # customers per batch: keeps memory flat at 10,000 customers
 
 
 def generate(cfg: dict) -> dict[str, pd.DataFrame]:
-    catalogs = catalog.load_all()
+    catalogs = catalog.load_all(rule_overrides=cfg.get("rule_overrides"))
     root = np.random.SeedSequence(cfg["seed"])
     assign_seed, *customer_seeds = root.spawn(cfg["n_customers"] + 1)
     scenarios = allocate_scenarios(cfg["scenarios"], cfg["n_customers"], np.random.default_rng(assign_seed))
@@ -117,7 +117,8 @@ def write(tables: dict[str, pd.DataFrame], cfg: dict, name: str) -> Path:
         sub = "observed" if table in OBSERVED else "truth"
         df.to_parquet(out / sub / f"{table.removeprefix('truth_')}.parquet", index=False)
     meta = {"seed": cfg["seed"], "n_customers": cfg["n_customers"], "cycles": cfg["cycles"],
-            "start_date": cfg["start_date"].isoformat(), "rows": {k: len(v) for k, v in tables.items()}}
+            "start_date": cfg["start_date"].isoformat(), "rows": {k: len(v) for k, v in tables.items()},
+            "rule_overrides": cfg.get("rule_overrides") or {}}
     (out / "manifest.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
@@ -128,8 +129,16 @@ def main() -> None:
     parser.add_argument("--seed", type=int)
     parser.add_argument("--start-date", dest="start_date")
     parser.add_argument("--name", default="default")
+    parser.add_argument("--no-fallback", action="store_true", help="sensitivity: social never falls back to general")
+    parser.add_argument("--addons-first", action="store_true", help="sensitivity: add-ons are used before the plan")
     args = parser.parse_args()
-    cfg = load_config(n_customers=args.n_customers, seed=args.seed, start_date=args.start_date)
+    overrides = {}
+    if args.no_fallback:
+        overrides["social_fallback_to_general"] = False
+    if args.addons_first:
+        overrides["plan_before_addons"] = False
+    cfg = load_config(n_customers=args.n_customers, seed=args.seed, start_date=args.start_date,
+                      rule_overrides=overrides or None)
     tables = generate(cfg)
     out = write(tables, cfg, args.name)
     print(f"{cfg['n_customers']} customers x {cfg['cycles']} cycles -> {out}")

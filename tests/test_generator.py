@@ -128,3 +128,15 @@ def test_increase_changes_are_hidden_but_recorded(tables):
     assert inc.start_at.notna().all()
     assert {"is_permanent", "planned_end_at", "planned_duration_days"} <= set(ch.columns)
     assert np.all(inc.is_permanent == inc.planned_end_at.isna())
+
+
+def test_sensitivity_runs_keep_integrity_under_the_flipped_rules():
+    """The assumed rules can be flipped for a sensitivity run, and the replay check follows them."""
+    from takfi.validation.checks import run_all
+    for overrides in ({"social_fallback_to_general": False}, {"plan_before_addons": False}):
+        t = generate(load_config(n_customers=30, rule_overrides=overrides))
+        assert all(not v for v in run_all(t, rule_overrides=overrides).values())
+    # replaying with the default order must notice add-ons drawn before the plan.
+    # (A missing fallback is not flagged: the replay checks that debits are allowed, not that every allowed one happened.)
+    t = generate(load_config(n_customers=60, rule_overrides={"plan_before_addons": False}))
+    assert run_all(t)["debits_follow_plan_rules"]
