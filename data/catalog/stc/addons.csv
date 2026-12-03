@@ -1,0 +1,12 @@
+addon_id,name,general_gb,social_gb,price_halala,validity_days,includes_minutes,source_id
+addon_daily_15,15 daily,1,0,1725,1,true,stc_prepaid
+addon_data_1gb_week,data key 1GB week,1,0,1725,7,false,stc_addons_ar
+addon_miniflex_1d,Mini Flex 1 day,1,0,1725,1,true,stc_prepaid
+addon_miniflex_3d,Mini Flex 3 days,3,0,2875,3,true,stc_prepaid
+addon_weekly,Weekly,2,2,2875,7,true,stc_prepaid
+addon_basic_3m,Basic 3 months,3,3,10350,90,true,stc_prepaid
+addon_likeplus_3m,LikePlus 3 months,60,60,25875,90,true,stc_prepaid
+addon_like,sawa like add-on,10,15,7475,28,true,stc_prepaid
+addon_share,sawa share add-on,45,40,12650,28,true,stc_prepaid
+addon_post,sawa post add-on,70,U,18400,28,true,stc_prepaid
+addon_star,sawa star add-on,113,U,25300,28,true,stc_prepaid

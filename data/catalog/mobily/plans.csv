@@ -1,0 +1,22 @@
+plan_id,category,name,general_gb,social_gb,price_halala,cycle_days,carryover_general,social_scope,promo_bonus_general_gb,promo_bonus_social_gb,new_customers_only,source_id,note
+mob_weekly,voice,Prepaid Weekly,2,2,2875,7,false,full,0,0,false,mob_voice,
+mob_weekly_plus,voice,Prepaid Weekly Plus,20,20,5750,7,false,full,15,15,false,mob_voice,العرض ينتهي 2027-01-22
+mob_30,voice,Prepaid 30,1,1,3450,28,false,full,0,0,false,mob_voice,
+mob_75,voice,Prepaid 75,23,23,8625,28,false,full,13,13,false,mob_voice,تعارض: البطاقة 10+13 والشروط تذكر 15 و35. اعتمدنا البطاقة
+mob_110,voice,Prepaid 110,40,65,12650,28,true,full,15,35,false,mob_voice,العرض ينتهي 2026-12-25
+mob_150,voice,Prepaid 150,55,U,17250,28,true,full,0,0,false,mob_voice,
+mob_180,voice,Prepaid 180,80,U,20700,28,true,full,0,0,false,mob_voice,
+mob_220,voice,Prepaid 220,100,U,25300,28,true,full,0,0,false,mob_voice,
+mob_150_boost,voice,Prepaid Bundle 150 Data Booster,70,U,17250,28,true,full,0,0,false,mob_voice,
+mob_180_boost,voice,Prepaid Bundle 180 Data Booster,90,U,20700,28,true,full,0,0,false,mob_voice,
+mob_220_boost,voice,Prepaid Bundle 220 Data Booster,114,U,25300,28,true,full,0,0,false,mob_voice,
+mob_d10_30,data,Prepaid 10GB 30 days,36,36,11425,30,false,full,26,0,false,mob_data,
+mob_d10_90,data,Prepaid 10GB 90 days,10,0,20000,90,false,full,0,0,false,mob_data,
+mob_d20_30,data,Prepaid 20GB 30 days,46,46,16025,30,false,full,26,0,false,mob_data,
+mob_d20_90,data,Prepaid 20GB 90 days,20,0,25800,90,false,full,0,0,false,mob_data,
+mob_d50_60,data,Prepaid 50GB 60 days,70,96,24650,60,false,full,20,0,false,mob_data,
+mob_d50_90,data,Prepaid 50GB 90 days,50,0,30400,90,false,full,0,0,false,mob_data,
+mob_d100_30,data,Prepaid 100GB 30 days,100,0,18900,30,false,full,0,0,false,mob_data,
+mob_d100_90,data,Prepaid 100GB 90 days,115,115,37300,90,false,full,15,0,false,mob_data,
+mob_d300_90,data,Prepaid 300GB 90 days,300,0,52250,90,false,full,0,0,false,mob_data,
+mob_d600_180,data,Prepaid 600GB 180 days,600,0,104000,180,false,full,0,0,false,mob_data,

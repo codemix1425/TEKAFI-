@@ -1,0 +1,20 @@
+plan_id,category,name,general_gb,social_gb,price_halala,cycle_days,carryover_general,social_scope,promo_bonus_general_gb,promo_bonus_social_gb,new_customers_only,source_id,note
+zain_shabab_49,voice,Shabab 49,2,2,4900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_shabab_79,voice,Shabab 79,15,15,7900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_shabab_119net,voice,Shabab 119 Net+,45,U,11900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_shabab_119,voice,Shabab 119,30,U,11900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_shabab_169,voice,Shabab 169,55,U,16900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_shabab_199,voice,Shabab 199,80,U,19900,28,false,full,0,0,false,zain_shabab,العرض متاح حتى 2027-01-15
+zain_flex_69,voice,Flex 69,10,15,7935,28,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_flex_109,voice,Flex 109,35,U,12535,28,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_flex_109_sudan,voice,Flex 109 Sudan,25,U,12535,28,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_flex_139,voice,Flex 139,50,U,15985,28,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_flex_169,voice,Flex 169,60,U,19435,28,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_flex_329,voice,Flex 329,135,U,37835,90,false,full,0,0,false,zain_flex,تطبيقات السوشيال بحسب الشروط: YouTube وFacebook وMessenger وWhatsApp وTelegram
+zain_d30_50,data,30GB + 50GB social,30,50,11385,30,false,full,0,0,false,zain_data,
+zain_d75_75,data,75GB + 75GB social,75,75,22885,60,false,full,0,0,false,zain_data,
+zain_d30_30,data,30GB + 30GB social,30,30,20125,90,false,full,0,0,false,zain_data,
+zain_d125_100,data,125GB + 100GB social,125,100,34385,90,false,full,0,0,false,zain_data,
+zain_d150_150,data,150GB + 150GB social,150,150,45885,90,false,full,0,0,false,zain_data,
+zain_d105_1m,data,105GB 1 month,105,0,18400,30,false,full,0,0,false,zain_data,السعر محسوب من الشروط (سعر التجديد + 15%)، ولا يظهر كبطاقة
+zain_d300_3m,data,300GB 3 months,300,0,51750,90,false,full,0,0,false,zain_data,السعر محسوب من الشروط (سعر التجديد + 15%)، ولا يظهر كبطاقة

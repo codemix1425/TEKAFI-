@@ -1,0 +1,5 @@
+# stc rules. "assumed" = our choice, not published by the operator.
+social_fallback_to_general: true   # assumed
+plan_before_addons: true           # stc FAQ says so for postpaid; assumed for prepaid
+social_apps: [WhatsApp, YouTube, Snapchat, X, Instagram, Facebook, LinkedIn]
+payg_halala_per_mb: 200            # published; not used by the engine yet

@@ -1,0 +1,14 @@
+addon_id,name,general_gb,social_gb,price_halala,validity_days,includes_minutes,source_id
+mob_add_1gb_30,Data 1GB 30 days,1,0,3450,30,false,mob_addons
+mob_add_2gb_30,Data 2GB 30 days,2,0,5750,30,false,mob_addons
+mob_add_5gb_30,Data 5GB 30 days,5,0,8625,30,false,mob_addons
+mob_add_30_40_30,Data 30GB + 40GB social 30 days,30,40,10925,30,false,mob_addons
+mob_add_40_60_30,Data 40GB + 60GB social 30 days,40,60,15525,30,false,mob_addons
+mob_add_100gb_30,Data 100GB 30 days,100,0,18400,30,false,mob_addons
+mob_add_10gb_90,Data 10GB 90 days,10,0,18975,90,false,mob_addons
+mob_add_75_90_60,Data 75GB + 90GB social 60 days,75,90,24150,60,false,mob_addons
+mob_add_20gb_90,Data 20GB 90 days,20,0,25300,90,false,mob_addons
+mob_add_50gb_90,Data 50GB 90 days,50,0,29900,90,false,mob_addons
+mob_add_200gb_90,Data 200GB 90 days,200,0,36800,90,false,mob_addons
+mob_add_300gb_90,Data 300GB 90 days,300,0,51750,90,false,mob_addons
+mob_add_600gb_180,Data 600GB 180 days,600,0,103500,180,false,mob_addons

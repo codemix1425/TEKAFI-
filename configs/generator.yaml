@@ -1,0 +1,56 @@
+# Synthetic data generator, Phase 2. Every number here is OUR assumption, not operator data.
+seed: 42
+n_customers: 100
+cycles: 3
+start_date: 2027-01-17      # first possible cycle start; window covers Ramadan 1448 and Eid
+start_jitter_days: 27       # customers renew on different days (criterion 42)
+periods_per_day: 4          # 00-06, 06-12, 12-18, 18-24
+
+operator_share: {stc: 0.45, mobily: 0.30, zain: 0.25}
+# limited plans with 28/30-day cycles only (relative weights inside each operator)
+plan_pool:
+  stc: {sawa_basic: 1, sawa_flex_40: 1, sawa_flex_65: 2, sawa_like_plus: 2, sawa_flex_100: 1, sawa_share_plus: 1, sawa_120: 1, qn_100_social_1m: 0.5}
+  mobily: {mob_30: 1, mob_75: 2, mob_110: 1.5, mob_150: 1, mob_d10_30: 0.5, mob_d20_30: 0.5}
+  zain: {zain_shabab_49: 1, zain_shabab_79: 2, zain_flex_69: 1.5, zain_flex_109: 1, zain_shabab_119: 1, zain_d30_50: 0.5}
+
+customer:
+  pace_median: 0.62          # typical demand / plan quota, before any change
+  pace_sigma: 0.35           # log-normal spread across customers
+  pace_clip: [0.12, 1.8]
+  social_pace_sigma: 0.30    # social pace differs from general pace
+  unlimited_social_ratio: [0.3, 1.2]   # social level = general level x this (unlimited social plans)
+  no_social_quota_ratio: [0.3, 0.9]    # same, for plans without a social quota
+  cv_levels: {0.1: 0.25, 0.3: 0.35, 0.6: 0.25, 1.0: 0.15}   # regular, medium, volatile, very volatile
+  noise_families: {lognormal_ar1: 0.5, gamma_iid: 0.25, markov_regime: 0.25}
+  ar_phi: [0.1, 0.85]        # day-to-day persistence (criterion 14)
+  regime_stay: [0.6, 0.95]
+  cross_corr: [0.3, 0.9]     # general/social co-movement (criterion 15)
+  weekend_lift: [-0.15, 0.5] # Friday/Saturday
+  intraday_base: [0.08, 0.22, 0.32, 0.38]
+  intraday_concentration: 40 # how close each customer's daily shape is to the base
+  period_concentration: 30   # day-to-day noise of that shape
+  zero_prob: 0.01            # true zero-usage days
+  outlier_prob: 0.012        # isolated very heavy days, for everyone (criterion 35)
+  outlier_mult: [2.0, 4.0]
+  cycle_start_boost: [0.0, 0.2]       # first 3 days after renewal
+  rationing: [0.0, 0.5]      # how much the customer cuts usage when the balance looks short
+  purchase_propensity: [0.05, 0.4]    # chance to buy an add-on after running out (per day)
+  max_purchases_per_cycle: 2
+  seasonal_sensitivity: [0.0, 0.5]
+  shared_sensitivity: [0.5, 1.0]
+  tenure_days: [60, 1500]
+  p_missing: 0.005
+  p_delay: 0.05
+  latency_hours: [0.5, 3.0]  # normal reporting latency after the period ends
+  delay_hours: [6, 12, 24, 36, 48]
+
+# dates are assumptions (Hijri dates depend on moon sighting)
+calendar_events:
+  - {name: ramadan, start: 2027-02-08, end: 2027-03-09, level_mult: 1.25, social_mult: 1.15, night_shift: 0.5}
+  - {name: eid_al_fitr, start: 2027-03-10, end: 2027-03-13, level_mult: 1.10, social_mult: 1.8, night_shift: 0.0}
+  - {name: summer_vacation, start: 2027-06-17, end: 2027-08-21, level_mult: 1.20, social_mult: 1.1, night_shift: 0.2}
+  - {name: school_start, start: 2027-08-22, end: 2027-09-04, level_mult: 0.85, social_mult: 0.9, night_shift: 0.0}
+shared_events:   # one-off events that hit part of the customers at the same time (criterion 30)
+  - {name: founding_day, date: 2027-02-22, period: 3, share_affected: 0.4, general_mult: 1.6, social_mult: 2.0}
+  - {name: big_match, date: 2027-03-25, period: 3, share_affected: 0.35, general_mult: 2.5, social_mult: 3.0}
+  - {name: big_match_summer, date: 2027-07-10, period: 3, share_affected: 0.35, general_mult: 2.5, social_mult: 3.0}

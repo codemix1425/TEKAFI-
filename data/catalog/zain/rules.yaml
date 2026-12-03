@@ -1,0 +1,5 @@
+# Zain rules. "assumed" = our choice, not published by the operator.
+social_fallback_to_general: true   # assumed
+plan_before_addons: true           # assumed
+social_apps: [YouTube, Snapchat, X, Instagram, Facebook, WhatsApp, Jaco, Telegram]  # Flex plans list fewer, see note
+payg_halala_per_mb: 45             # seen in Shabab terms; not used by the engine yet

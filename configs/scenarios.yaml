@@ -1,0 +1,25 @@
+# 16 customer scenarios + dataset-level outcome balance (checked in the report) = the 17 of the brief.
+# Weights are relative. Every customer gets one primary scenario; traits and a secondary change overlap.
+min_customers_per_scenario: 3
+secondary_overlay_prob: 0.25
+secondary_pool: [temporary_spike, persistent_increase, gradual_increase, sudden_drop, allocation_shift, weekly_peak]
+target_probs: {both: 0.7, general: 0.15, social: 0.15}   # which data type a change hits
+change_window_days: [3, 4]   # a change starts >= 3 days after the first cycle and >= 4 days before the end
+
+scenarios:
+  stable:              {weight: 12}
+  high_stable:         {weight: 8, pace: [0.75, 1.0], cv_max: 0.3}   # heavy by nature; mostly fits, some run short
+  temporary_spike:     {weight: 7, magnitude: [1.8, 3.5], duration_days: [2, 7]}
+  persistent_increase: {weight: 8, magnitude: [1.4, 2.5], permanent_prob: 0.8, duration_days: [10, 25]}
+  gradual_increase:    {weight: 6, magnitude: [1.4, 2.2], ramp_days: [10, 30]}
+  sudden_drop:         {weight: 5, magnitude: [0.2, 0.6], permanent_prob: 0.6, duration_days: [7, 20]}
+  allocation_shift:    {weight: 5, general_mult: [0.5, 0.9], social_mult: [1.8, 3.0]}
+  social_fallback:     {weight: 5, requires: finite_social, general_pace: [0.2, 0.6], social_pace: [1.2, 2.2]}
+  weekly_peak:         {weight: 5, magnitude: [1.8, 3.0], from_start_prob: 0.5}
+  seasonal:            {weight: 5, sensitivity: [1.0, 1.6]}
+  shared_event:        {weight: 4, sensitivity: [1.0, 1.5]}
+  multiple_changes:    {weight: 5, n_changes: [2, 3], mechanisms: [temporary_spike, persistent_increase, gradual_increase, sudden_drop]}
+  new_customer:        {weight: 5, start_level: [0.4, 1.6], ramp_days: [5, 14]}
+  missing_delayed:     {weight: 4, p_missing: [0.04, 0.10], p_delay: [0.25, 0.5]}
+  zero_days:           {weight: 4, zero_prob: [0.05, 0.15], offline_days: [2, 5]}
+  addon_buyer:         {weight: 5, purchase_propensity: [0.6, 0.95]}

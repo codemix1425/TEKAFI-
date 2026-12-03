@@ -1,0 +1,6 @@
+# Mobily rules. "assumed" = our choice, not published by the operator.
+social_fallback_to_general: true   # assumed
+plan_before_addons: true           # assumed
+social_apps: [Facebook, Instagram, Jaco, Snapchat, WhatsApp, X, YouTube]
+payg_halala_per_mb: null           # not found
+# carry-over is per plan: see carryover_general in plans.csv

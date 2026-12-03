@@ -1,0 +1,29 @@
+plan_id,category,name,general_gb,social_gb,price_halala,cycle_days,carryover_general,social_scope,promo_bonus_general_gb,promo_bonus_social_gb,new_customers_only,source_id,note
+sawa_basic,voice,sawa basic,1,1,3450,28,false,full,0,0,false,stc_prepaid,
+sawa_50,voice,sawa 50,2,2,5750,28,false,full,0,0,true,stc_prepaid,
+sawa_like_plus,voice,sawa like plus,20,20,8625,28,false,full,0,0,false,stc_prepaid,
+sawa_captain,voice,sawa captain,30,U,9775,28,false,partial,0,0,false,stc_prepaid,المغطى: واتساب وخرائط قوقل فقط
+sawa_90,voice,sawa 90,35,U,10350,28,false,full,0,0,true,stc_prepaid,
+sawa_share_plus,voice,sawa share plus,40,55,13225,28,false,full,0,0,false,stc_prepaid,
+sawa_120,voice,sawa 120,45,U,13800,28,false,partial,0,0,false,stc_prepaid,المغطى: واتساب وسناب وفيسبوك فقط
+sawa_150,voice,sawa 150,70,U,17250,28,false,full,0,0,false,stc_prepaid,
+sawa_post_plus,voice,sawa post plus,74,U,19550,28,false,full,0,0,false,stc_prepaid,
+sawa_175,voice,sawa 175,85,U,20125,28,false,full,0,0,false,stc_prepaid,
+sawa_star_plus,voice,sawa star plus,127,U,27600,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_25,voice,sawa flex 25,1,0,2500,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_basic,voice,sawa flex basic,1,1,4025,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_40,voice,sawa flex 40,1,3,4600,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_65,voice,sawa flex 65,10,15,7475,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_75,voice,sawa flex 75,10,20,8625,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_100,voice,sawa flex 100,35,36,11500,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_120,voice,sawa flex 120,45,U,13800,28,false,partial,0,0,false,stc_prepaid,المغطى: واتساب وسناب وفيسبوك فقط
+sawa_flex_150,voice,sawa flex 150,60,U,17250,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_240,voice,sawa flex 240,100,U,27600,28,false,full,0,0,false,stc_prepaid,
+sawa_flex_340,voice,sawa flex 340,140,U,39100,28,false,full,0,0,false,stc_prepaid,
+qn_25_1m,data,quicknet 25GB 1 month,25,0,11500,30,false,full,0,0,false,stc_quicknet,حصة البث (Netflix/YouTube/stc tv/Shahid) غير ممثلة: 25GB
+qn_80_2m,data,quicknet 80GB 2 months,80,0,25300,60,false,full,0,0,false,stc_quicknet,حصة البث (Netflix/YouTube/stc tv/Shahid) غير ممثلة: 80GB
+qn_100_3m,data,quicknet 100GB 3 months (streaming),100,0,36800,90,false,full,0,0,false,stc_quicknet,حصة البث (Netflix/YouTube/stc tv/Shahid) غير ممثلة: 100GB
+qn_10_3m,data,quicknet 10GB 3 months,10,0,20125,90,false,full,0,0,false,stc_quicknet,
+qn_300_3m,data,quicknet 300GB 3 months,300,0,51750,90,false,full,0,0,false,stc_quicknet,
+qn_500_6m,data,quicknet 500GB 6 months,500,0,86250,180,false,full,0,0,false,stc_quicknet,
+qn_100_social_1m,data,quicknet 100GB+19GB social,100,19,19550,30,false,full,0,0,false,stc_quicknet,
