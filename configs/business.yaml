@@ -1,0 +1,27 @@
+# Business impact: DECLARED ASSUMPTIONS (not measured). Three scenarios, changed from the operator page.
+# Effects of the recommendation come from the recommendation evaluation (forecast_eval, validation
+# stage, behavioral reference): no new number is made up in takfi.business.impact.
+source: data/generated/n10000/model/forecast_validation.json   # by_reference.btruth.recommendation
+policy: buy_now_safety_0.8            # what the product recommends (cheapest action lasting in >= 80% of paths)
+baseline: "usual_purchases (historical, behavioral)"   # customers buying on their own (criterion 64)
+subscribers: 1000000                  # prepaid data subscribers covered
+cycles_per_year: 12
+scenarios:
+  conservative:
+    follow_rate: 0.20                 # share of customers who act on the recommendation (criterion 63)
+    p_contact_when_short: 0.05        # chance a customer who runs short contacts support (criterion 61)
+    contact_cost_sar: 8               # cost of one support contact (criterion 62)
+    addon_margin: 0.60                # gross margin on add-on revenue
+    goodwill_cost_per_unneeded_sar: 5 # cost of an unneeded purchase (complaint, refund, trust)
+  medium:
+    follow_rate: 0.35
+    p_contact_when_short: 0.10
+    contact_cost_sar: 12
+    addon_margin: 0.70
+    goodwill_cost_per_unneeded_sar: 3
+  optimistic:
+    follow_rate: 0.50
+    p_contact_when_short: 0.15
+    contact_cost_sar: 15
+    addon_margin: 0.80
+    goodwill_cost_per_unneeded_sar: 2

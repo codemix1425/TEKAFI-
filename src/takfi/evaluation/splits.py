@@ -45,9 +45,11 @@ def cutoff(billing_cycles: pd.DataFrame, groups: pd.Series) -> pd.Timestamp:
     return c.cycle_start.min()
 
 
-def split(snaps: pd.DataFrame, groups: pd.Series, billing_cycles: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """snaps must carry customer_id, cycle_index and t."""
-    cut = cutoff(billing_cycles, groups)
+def split(snaps: pd.DataFrame, groups: pd.Series, billing_cycles: pd.DataFrame,
+          cut: pd.Timestamp | None = None) -> dict[str, pd.DataFrame]:
+    """snaps must carry customer_id, cycle_index and t. cut: the saved cutoff (needed when the
+    test customers are not loaded: it is computed from their cycles)."""
+    cut = cutoff(billing_cycles, groups) if cut is None else cut
     renew = billing_cycles.set_index(["customer_id", "cycle_index"]).renewal_date
     snap_renew = pd.Series(renew.reindex(pd.MultiIndex.from_frame(snaps[["customer_id", "cycle_index"]])).to_numpy(),
                            index=snaps.index)

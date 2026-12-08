@@ -3,11 +3,20 @@
 A customer gets ONE alert per cycle: the first snapshot where the method says "risk",
 counted only before the event starts (an alert after it is too late, the cycle counts as missed).
 The event is the label's event_at (general allowance exhausted, see labels.py).
-- precision      = alerted cycles that then had a deficit / alerted cycles
-- false_alert    = 1 - precision  (target: <= 20%)
-- recall_any     = deficit cycles alerted before the deficit / deficit cycles
-- recall_24h     = deficit cycles alerted >= 24 hours before the deficit / deficit cycles (target >= 70%)
-- lead time      = hours between the alert and the deficit (deficit cycles alerted in time)
+Denominators: alerted cycles (precision, false alerts), event cycles (recall), cycles without
+an event (false-positive rate).
+- precision      = alerted cycles that then had the event (any lead) / alerted cycles
+- false_alert    = 1 - precision = alerted cycles without the event / alerted cycles (target <= 20%)
+- fpr            = alerted cycles without the event / cycles without the event
+- recall_any     = event cycles alerted before the event / event cycles
+- recall_24h     = event cycles alerted >= 24 hours before it / event cycles (target >= 70%)
+- precision_24h  = event cycles alerted >= 24 hours before it / alerted cycles
+- f1_any         = F1(precision, recall_any);  f1_24h = F1(precision_24h, recall_24h)
+  (both terms of each F1 use the same condition; the old f1_24h mixed precision at any lead with
+  recall at 24 h)
+- lead time      = hours between the alert and the event, over event cycles alerted in time
+  (median_lead_hours includes leads of 0 h; median_lead_24h only leads >= 24 h)
+The event is exhaustion (labels.py), not deficit: event_cycles counts exhaustion cycles.
 """
 import numpy as np
 import pandas as pd
@@ -32,16 +41,23 @@ def summarize_cycles(c: pd.DataFrame) -> dict:
     alerted = c.first_alert_at.notna()
     caught = had & alerted
     caught_24 = caught & (c.lead_hours >= 24)
+    n_alert, n_had = max(alerted.sum(), 1), max(had.sum(), 1)
+    precision, precision_24 = caught.sum() / n_alert, caught_24.sum() / n_alert
+    recall_any, recall_24 = caught.sum() / n_had, caught_24.sum() / n_had
     return {
         "cycles": len(c),
-        "deficit_cycles": int(had.sum()),
+        "event_cycles": int(had.sum()),
         "alerts": int(alerted.sum()),
-        "precision": caught.sum() / max(alerted.sum(), 1),
-        "false_alert_rate": (alerted & ~had).sum() / max(alerted.sum(), 1),
-        "recall_any": caught.sum() / max(had.sum(), 1),
-        "recall_24h": caught_24.sum() / max(had.sum(), 1),
-        "f1_24h": _f1(caught.sum() / max(alerted.sum(), 1), caught_24.sum() / max(had.sum(), 1)),
+        "precision": precision,
+        "false_alert_rate": (alerted & ~had).sum() / n_alert,
+        "fpr": (alerted & ~had).sum() / max((~had).sum(), 1),
+        "recall_any": recall_any,
+        "recall_24h": recall_24,
+        "precision_24h": precision_24,
+        "f1_any": _f1(precision, recall_any),
+        "f1_24h": _f1(precision_24, recall_24),
         "median_lead_hours": float(c.lead_hours[caught].median()) if caught.any() else float("nan"),
+        "median_lead_24h": float(c.lead_hours[caught_24].median()) if caught_24.any() else float("nan"),
     }
 
 

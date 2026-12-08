@@ -1,0 +1,203 @@
+{
+  "run": "n10000",
+  "started": "2026-12-03T19:41:31.681107+00:00",
+  "settings": {
+    "seed": 42,
+    "classifier": {
+      "params": {
+        "objective": "binary",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 200,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.7,
+        "bagging_freq": 1,
+        "lambda_l2": 1.0,
+        "verbose": -1
+      },
+      "num_boost_round": 3000,
+      "early_stopping": 100,
+      "max_train_rows": 1500000
+    },
+    "quantile": {
+      "alphas": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "params": {
+        "objective": "quantile",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 200,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.7,
+        "bagging_freq": 1,
+        "verbose": -1
+      },
+      "num_boost_round": 2000,
+      "early_stopping": 100,
+      "max_train_rows": 600000
+    },
+    "ablation": {
+      "groups": [
+        "changepoint",
+        "seasonality",
+        "personalization",
+        "balance"
+      ],
+      "max_train_rows": 600000
+    },
+    "match_recall_24h": [
+      0.8,
+      0.9
+    ],
+    "match_false_alert_rate": [
+      0.1,
+      0.2
+    ],
+    "aspirational": {
+      "recall_24h": 0.9,
+      "false_alert_rate": 0.1
+    }
+  },
+  "features": {
+    "base": [
+      "hours_left",
+      "hours_since_cycle_start",
+      "has_record",
+      "seen_periods_1d",
+      "seen_periods_3d",
+      "seen_periods_7d",
+      "pending_periods_1d",
+      "general_avg_1d_mb",
+      "general_avg_3d_mb",
+      "general_avg_7d_mb",
+      "social_avg_1d_mb",
+      "social_avg_3d_mb",
+      "social_avg_7d_mb",
+      "social_unlimited",
+      "operator_code",
+      "cycle_days"
+    ],
+    "changepoint": [
+      "ratio_1d_7d",
+      "ratio_3d_prev11d",
+      "cusum_up_3d",
+      "cusum_down_3d",
+      "cusum_up_7d",
+      "social_share_shift"
+    ],
+    "seasonality": [
+      "hour_of_day",
+      "day_of_week",
+      "weekend_share_left",
+      "in_event_now",
+      "event_share_left",
+      "shared_event_ahead",
+      "customer_weekend_ratio"
+    ],
+    "personalization": [
+      "general_avg_14d_mb",
+      "social_avg_14d_mb",
+      "general_avg_28d_mb",
+      "social_avg_28d_mb",
+      "daily_cv_14d",
+      "prev_used_share_general",
+      "prev_exhausted",
+      "cycles_seen",
+      "tenure_days"
+    ],
+    "balance": [
+      "general_balance_est_mb",
+      "social_balance_est_mb",
+      "general_granted_mb",
+      "social_granted_mb",
+      "general_left_share",
+      "social_left_share",
+      "proj_3d",
+      "proj_7d"
+    ]
+  },
+  "rows": {
+    "train": 657725,
+    "validation": 164606,
+    "calibration": 109362
+  },
+  "classifier": {
+    "best_iteration": 103,
+    "train_rows_used": 657725,
+    "validation_brier_raw": 0.07077174564809126
+  },
+  "quantile": {
+    "target": "next 6 hours, observed and uncensored periods",
+    "general_0.1": {
+      "best_iteration": 449,
+      "train_rows_used": 599393
+    },
+    "general_0.5": {
+      "best_iteration": 771,
+      "train_rows_used": 599393
+    },
+    "general_0.9": {
+      "best_iteration": 432,
+      "train_rows_used": 599393
+    },
+    "social_0.1": {
+      "best_iteration": 650,
+      "train_rows_used": 599454
+    },
+    "social_0.5": {
+      "best_iteration": 1493,
+      "train_rows_used": 599454
+    },
+    "social_0.9": {
+      "best_iteration": 645,
+      "train_rows_used": 599454
+    }
+  },
+  "ablation_validation": {
+    "none": {
+      "features": 46,
+      "trees": 122,
+      "average_precision": 0.8793258657270087,
+      "recall_24h_at_far20": 0.9523809523809523,
+      "far_at_recall90": 0.06190476190476191
+    },
+    "changepoint": {
+      "features": 40,
+      "trees": 129,
+      "average_precision": 0.8759008717209288,
+      "recall_24h_at_far20": 0.9523809523809523,
+      "far_at_recall90": 0.07058823529411765
+    },
+    "seasonality": {
+      "features": 39,
+      "trees": 99,
+      "average_precision": 0.877637402546693,
+      "recall_24h_at_far20": 0.9571428571428572,
+      "far_at_recall90": 0.06190476190476191
+    },
+    "personalization": {
+      "features": 37,
+      "trees": 166,
+      "average_precision": 0.8794377231319066,
+      "recall_24h_at_far20": 0.9523809523809523,
+      "far_at_recall90": 0.05980861244019139
+    },
+    "balance": {
+      "features": 38,
+      "trees": 193,
+      "average_precision": 0.7366188152665927,
+      "recall_24h_at_far20": 0.44761904761904764,
+      "far_at_recall90": 0.5532163742690058
+    }
+  },
+  "seconds": 581,
+  "git_commit": "7e2224bd4a5e39021bbe2ccde1c92e06fd62f770",
+  "classifier_files_sha256": {
+    "classifier.txt": "e9dfdb6c2cc20fa468ccda0d9431c974f506473f3f3764772f790adbdacd31fe",
+    "calibration.json": "c0e00e9a359c607e76e2410f6cf568f720a07d6c442a19f6526ac0c53733c9d4"
+  },
+  "seconds_quantile": 109
+}

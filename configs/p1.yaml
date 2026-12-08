@@ -1,0 +1,13 @@
+# P1: corrected data (B) and new features (C) against the current model (A, data/generated/<run>/model/).
+# The algorithm and its settings are copied from model.yaml unchanged; only the data protocol differs.
+seed: 42
+roles:
+  early_stopping_share: 0.10   # train customers held out for early stopping (A used validation for it)
+  confirm_share: 0.50          # calibration customers held out to confirm the chosen version once
+                               # (the rest fit the isotonic calibration)
+selection:
+  far_cap: 0.10                # threshold: highest recall_24h with false alerts <= 10%, on validation
+  reference_threshold: 0.91    # A's approved threshold, reported as is
+bootstrap: {resamples: 300, seed: 0}   # paired, by customer
+ablation: {max_train_rows: 600000}     # classifier only, version C minus one P1 group at a time
+sudden_change_scenarios: [temporary_spike, persistent_increase, sudden_drop, multiple_changes]

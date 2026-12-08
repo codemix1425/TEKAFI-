@@ -1,6 +1,7 @@
 """Cheapest way to reach the renewal date.
 
-1. Daily budget: how much the customer can use per day without any purchase.
+1. Daily budget: how much the customer can use per day without any purchase (checked with the
+   engine, so data that expires before renewal only counts while it is valid).
 2. If the expected usage continues: the cheapest add-on set (same operator, up to two
    add-ons bought now) that removes the deficit, checked by replaying the rules engine,
    so data type (general / social) and add-on validity are respected.
@@ -52,6 +53,38 @@ class Recommendation:
     alternatives: tuple[Option, ...]  # next cheapest full covers
 
 
+PERIOD = timedelta(hours=6)
+
+
+def _max_uniform_mb(wallet: Wallet, t: datetime, renewal: datetime, kind: str) -> int:
+    """Largest equal amount per 6-hour period, from t to renewal, that the engine serves without
+    deficit: an add-on that expires before renewal only counts for the days it is valid.
+    Social is checked on its own grants (no fallback), general with no social use."""
+    starts = []
+    s = t
+    while s < renewal:
+        starts.append(s)
+        s += PERIOD
+    hi = wallet.balance_mb(kind, t)
+    if not starts or hi <= 0:
+        return 0
+
+    def ok(d: int) -> bool:
+        w = copy.deepcopy(wallet)
+        w.social_fallback = False
+        for p in starts:
+            r = w.consume(p, d if kind == GENERAL else 0, d if kind == SOCIAL else 0)
+            if r.deficit_mb > 0:
+                return False
+        return True
+
+    lo = 0  # ok(lo) is always true
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid - 1)
+    return lo
+
+
 def daily_budget(wallet: Wallet, t: datetime, renewal: datetime) -> Budget:
     days_left = max((renewal - t).total_seconds() / 86400, 0.25)
     general = wallet.balance_mb(GENERAL, t)
@@ -59,10 +92,11 @@ def daily_budget(wallet: Wallet, t: datetime, renewal: datetime) -> Budget:
     unlimited_social = social >= UNLIMITED_MB // 2
     note = "السوشيال غير محدود" if unlimited_social else (
         "إذا خلص السوشيال يُخصم من العام" if wallet.social_fallback else "السوشيال لا ينتقل للعام")
+    general_day = int(general / days_left) if general >= UNLIMITED_MB // 2 else         _max_uniform_mb(wallet, t, renewal, GENERAL) * 4
     return Budget(
         days_left=round(days_left, 2),
-        general_mb_per_day=int(general / days_left),
-        social_mb_per_day=None if unlimited_social else int(social / days_left),
+        general_mb_per_day=general_day,
+        social_mb_per_day=None if unlimited_social else _max_uniform_mb(wallet, t, renewal, SOCIAL) * 4,
         note=note,
     )
 

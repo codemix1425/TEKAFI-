@@ -18,13 +18,12 @@ import numpy as np
 import pandas as pd
 
 from takfi.evaluation.labels import exhaustion_events
-from takfi.evaluation.splits import assign_groups, cutoff
 from takfi.generator.run import OUTPUT_DIR
-from takfi.validation.report import load_run
+from takfi.models.dataset import load_dev_run, split_groups
 
 
 def agreement(t: dict, social_counts: bool = False) -> dict:
-    c = t["truth_cycles"].merge(exhaustion_events(t["usage_records"], social_counts),
+    c = t["truth_cycles"].merge(exhaustion_events(t["usage_records"], social_counts, t["allowance_grants"]),
                                 on=["customer_id", "cycle_index"], how="left")
     d, e = c.first_deficit_at.notna(), c.first_exhaustion_at.notna()
     gap = (c.first_exhaustion_at - c.first_deficit_at)[d & e].dt.total_seconds() / 3600
@@ -34,7 +33,7 @@ def agreement(t: dict, social_counts: bool = False) -> dict:
             "label_later_share": float((gap > 0).mean()), "label_earlier_share": float((gap < 0).mean())}
 
 
-def censoring_bias(t: dict) -> pd.DataFrame:
+def censoring_bias(t: dict, groups: pd.Series | None = None, cut: pd.Timestamp | None = None) -> pd.DataFrame:
     """Per snapshot time (each period start inside a cycle, fit-period data only): true demand left
     until renewal, and whether the window is censored (exhaustion before renewal, after t)."""
     p = t["truth_periods"][["customer_id", "cycle_index", "period_start", "general_demand_mb", "social_demand_mb",
@@ -50,10 +49,13 @@ def censoring_bias(t: dict) -> pd.DataFrame:
     p = p.merge(ex, on=["customer_id", "cycle_index"], how="left")
     p["censored"] = p.first_exhaustion_at.notna() & (p.first_exhaustion_at >= p.period_start)
     p = p[~(p.first_exhaustion_at < p.period_start).fillna(False)]  # after exhaustion: no forecast needed
-    groups = assign_groups(t["subscriptions"])
+    if groups is None:  # in-memory run with every customer (tests): the split can be computed
+        from takfi.evaluation.splits import assign_groups, cutoff
+        groups = assign_groups(t["subscriptions"])
+        cut = cutoff(t["billing_cycles"], groups)
     renew = t["billing_cycles"].set_index(["customer_id", "cycle_index"]).renewal_date
     p["renewal"] = renew.reindex(pd.MultiIndex.from_frame(p[["customer_id", "cycle_index"]])).to_numpy()
-    fit = p.customer_id.map(groups).ne("test") & (p.renewal <= cutoff(t["billing_cycles"], groups))
+    fit = p.customer_id.map(groups).ne("test") & (p.renewal <= cut)
     return p[fit].merge(t["truth_profiles"][["customer_id", "scenario"]], on="customer_id")
 
 
@@ -91,10 +93,11 @@ def main() -> None:
     parser.add_argument("--name", default="default")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    t = load_run(args.name)
+    t = load_dev_run(args.name)  # development customers only
+    groups, cut = split_groups(args.name)
     manifest = json.loads((OUTPUT_DIR / args.name / "manifest.json").read_text(encoding="utf-8"))
     social = not (manifest.get("rule_overrides") or {}).get("social_fallback_to_general", True)
-    text = to_markdown(args.name, agreement(t, social), censoring_bias(t))
+    text = to_markdown(args.name, agreement(t, social), censoring_bias(t, groups, cut))
     (OUTPUT_DIR / args.name / "label_audit.md").write_text(text, encoding="utf-8")
     print(text)
 

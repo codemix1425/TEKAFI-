@@ -1,0 +1,161 @@
+{
+  "run": "default",
+  "started": "2026-12-03T20:00:58.546050+00:00",
+  "settings": {
+    "seed": 42,
+    "classifier": {
+      "params": {
+        "objective": "binary",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 200,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.7,
+        "bagging_freq": 1,
+        "lambda_l2": 1.0,
+        "verbose": -1
+      },
+      "num_boost_round": 3000,
+      "early_stopping": 100,
+      "max_train_rows": 1500000
+    },
+    "quantile": {
+      "alphas": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "params": {
+        "objective": "quantile",
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 200,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.7,
+        "bagging_freq": 1,
+        "verbose": -1
+      },
+      "num_boost_round": 2000,
+      "early_stopping": 100,
+      "max_train_rows": 600000
+    },
+    "ablation": {
+      "groups": [
+        "changepoint",
+        "seasonality",
+        "personalization",
+        "balance"
+      ],
+      "max_train_rows": 600000
+    },
+    "match_recall_24h": [
+      0.8,
+      0.9
+    ],
+    "match_false_alert_rate": [
+      0.1,
+      0.2
+    ],
+    "aspirational": {
+      "recall_24h": 0.9,
+      "false_alert_rate": 0.1
+    }
+  },
+  "features": {
+    "base": [
+      "hours_left",
+      "hours_since_cycle_start",
+      "has_record",
+      "seen_periods_1d",
+      "seen_periods_3d",
+      "seen_periods_7d",
+      "pending_periods_1d",
+      "general_avg_1d_mb",
+      "general_avg_3d_mb",
+      "general_avg_7d_mb",
+      "social_avg_1d_mb",
+      "social_avg_3d_mb",
+      "social_avg_7d_mb",
+      "social_unlimited",
+      "operator_code",
+      "cycle_days"
+    ],
+    "changepoint": [
+      "ratio_1d_7d",
+      "ratio_3d_prev11d",
+      "cusum_up_3d",
+      "cusum_down_3d",
+      "cusum_up_7d",
+      "social_share_shift"
+    ],
+    "seasonality": [
+      "hour_of_day",
+      "day_of_week",
+      "weekend_share_left",
+      "in_event_now",
+      "event_share_left",
+      "shared_event_ahead",
+      "customer_weekend_ratio"
+    ],
+    "personalization": [
+      "general_avg_14d_mb",
+      "social_avg_14d_mb",
+      "general_avg_28d_mb",
+      "social_avg_28d_mb",
+      "daily_cv_14d",
+      "prev_used_share_general",
+      "prev_exhausted",
+      "cycles_seen",
+      "tenure_days"
+    ],
+    "balance": [
+      "general_balance_est_mb",
+      "social_balance_est_mb",
+      "general_granted_mb",
+      "social_granted_mb",
+      "general_left_share",
+      "social_left_share",
+      "proj_3d",
+      "proj_7d"
+    ]
+  },
+  "rows": {
+    "train": 7710,
+    "validation": 1851,
+    "calibration": 1256
+  },
+  "classifier": {
+    "best_iteration": 47,
+    "train_rows_used": 7710,
+    "validation_brier_raw": 0.07895147225955494
+  },
+  "quantile": {
+    "target": "next 6 hours, observed and uncensored periods",
+    "general_0.1": {
+      "best_iteration": 100,
+      "train_rows_used": 7646
+    },
+    "general_0.5": {
+      "best_iteration": 157,
+      "train_rows_used": 7646
+    },
+    "general_0.9": {
+      "best_iteration": 111,
+      "train_rows_used": 7646
+    },
+    "social_0.1": {
+      "best_iteration": 165,
+      "train_rows_used": 7652
+    },
+    "social_0.5": {
+      "best_iteration": 203,
+      "train_rows_used": 7652
+    },
+    "social_0.9": {
+      "best_iteration": 331,
+      "train_rows_used": 7652
+    }
+  },
+  "seconds_all": 2,
+  "git_commit": "7e2224bd4a5e39021bbe2ccde1c92e06fd62f770"
+}

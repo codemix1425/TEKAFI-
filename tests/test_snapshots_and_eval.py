@@ -31,8 +31,9 @@ def _with_twin(obs: dict, cid: str, twin: str, cutoff: pd.Timestamp) -> dict:
         copy["customer_id"] = twin
         if k == "usage_records":
             future = copy.record_available_at.isna() | (copy.record_available_at > cutoff)
-            copy.loc[future, ["general_used_mb", "social_used_mb"]] *= 3  # usage jumps later
-            copy.loc[future, ["general_balance_mb"]] = 0
+            for col in ("general_used_mb", "social_used_mb"):  # usage jumps later
+                copy[col] = copy[col].mask(future, copy[col] * 3)
+            copy["general_balance_mb"] = copy["general_balance_mb"].mask(future, 0)
         out[k] = pd.concat([df, copy], ignore_index=True)
     return out
 
@@ -98,7 +99,7 @@ def test_metrics_count_one_alert_per_cycle_before_the_deficit():
     s = s.assign(already_event=False)
     alert = pd.Series([False, True, True, False, False, False, True, False])
     r = score(s, alert)  # A alerted 42h ahead, B is a false alert
-    assert (r["alerts"], r["deficit_cycles"]) == (2, 1)
+    assert (r["alerts"], r["event_cycles"]) == (2, 1)
     assert r["precision"] == 0.5 and r["recall_24h"] == 1.0 and r["median_lead_hours"] == 42
 
 
@@ -158,3 +159,51 @@ def test_label_audit_counts_both_directions_and_censoring_uses_fit_data_only(tab
     p = censoring_bias(tables)
     assert not p.customer_id.map(assign_groups(tables["subscriptions"])).eq("test").any()
     assert (p[~p.censored].served_left == p[~p.censored].demand_left).mean() > 0.95
+
+
+def test_model_features_are_identical_for_twins_until_their_histories_differ(tables):
+    """The leakage test again, on every model feature (history, CUSUM, previous cycle, calendar)."""
+    from takfi.features.model_features import ALL_FEATURES, build_features
+    obs = observed(tables)
+    cid = "C00001"
+    start = obs["billing_cycles"].query("customer_id == @cid").cycle_start.min()
+    cutoff = start + pd.Timedelta(days=40)  # inside cycle 2: the previous-cycle features are exercised
+    twin = _with_twin(obs, cid, "TWIN", cutoff)
+    f = build_features(build_snapshots(twin), twin)
+    a = f[(f.customer_id == cid) & (f.t <= cutoff)][ALL_FEATURES].reset_index(drop=True)
+    b = f[(f.customer_id == "TWIN") & (f.t <= cutoff)][ALL_FEATURES].reset_index(drop=True)
+    assert len(a) > 100
+    pd.testing.assert_frame_equal(a, b)
+    later = lambda c: f[(f.customer_id == c) & (f.t > cutoff + pd.Timedelta(days=2))].cusum_up_3d.fillna(0).to_numpy()
+    assert not np.allclose(later(cid), later("TWIN"))
+
+
+def _targets(rows, social_unlimited=False, fallback=True):
+    from takfi.features.model_features import next_period_targets
+    t = pd.date_range("2027-01-01", periods=len(rows), freq="6h")
+    rec = pd.DataFrame(rows, columns=["general_used_mb", "social_used_mb", "general_balance_mb", "social_balance_mb"])
+    rec = rec.astype("Float64").assign(customer_id="A", period_start=t)
+    snaps = pd.DataFrame({"customer_id": "A", "t": t, "social_unlimited": social_unlimited})
+    return next_period_targets(snaps, rec, pd.Series(fallback, index=snaps.index))
+
+
+def test_next_period_target_keeps_true_zero_and_drops_missing_records():
+    y = _targets([[0, 0, 500, 100], [None, None, None, None], [40, 10, 460, 90]])
+    assert y.general_next_mb.tolist()[0] == 0 and y.general_next_ok.tolist() == [True, False, True]
+    assert np.isnan(y.general_next_mb.iloc[1])
+
+
+def test_next_period_target_is_censored_when_the_balance_ran_out():
+    """Before exhaustion: kept (heavy usage too). The period that empties the balance and the ones
+    after it: censored. After an add-on refill: kept again."""
+    y = _targets([[900, 0, 100, 50], [100, 0, 0, 50], [0, 0, 0, 50], [300, 0, 1700, 50]])
+    assert y.general_next_ok.tolist() == [True, False, False, True]
+
+
+def test_social_target_with_fallback_is_uncensored_while_general_data_is_left():
+    y = _targets([[0, 300, 800, 0], [0, 300, 0, 0]], fallback=True)
+    assert y.social_next_ok.tolist() == [True, False]
+    y = _targets([[0, 300, 800, 0]], fallback=False)
+    assert y.social_next_ok.tolist() == [False]
+    y = _targets([[0, 300, 800, None]], social_unlimited=True)
+    assert y.social_next_ok.tolist() == [True]

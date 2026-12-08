@@ -1,0 +1,39 @@
+# Postpaid plans (مفوتر): prices and allowances from the operators' official pages, as collected by the
+# team on 2026-12-07 (file: مقارنة_باقات_المفوتر_السعودية_2026-12-07.xlsx). Prices include 15% VAT.
+# general_gb: null = unlimited. social_gb: null = unlimited; 0 = not stated -> social counts in general.
+# Left out (no data or no price on the page): Mobily 150, Mobily eSIM50, Mobily RAQI.
+# ASSUMED (not on the pages, shown as such in the UI):
+# - overage: when the plan's data runs out, the cheapest mix of the operator's data add-ons (validity
+#   >= 7 days, from data/catalog) is billed on the invoice;
+# - billing period = the customer's current 28-30 day cycle in the synthetic data; due 14 days after the bill.
+verified_on: "2026-12-07"
+due_days: 14
+plans:
+  stc:
+    - {id: stc_basic_plus, name: "مفوتر Basic+", price_sar: 90, general_gb: 10, social_gb: 15, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_2_lite, name: "مفوتر 2 Lite", price_sar: 145, general_gb: 25, social_gb: 35, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_2_extra, name: "مفوتر 2 Extra", price_sar: 160, general_gb: 55, social_gb: null, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_3_plus, name: "مفوتر 3+", price_sar: 225, general_gb: 100, social_gb: null, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_flex, name: "مفوتر Flex", price_sar: 370, general_gb: 150, social_gb: null, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_4_extra, name: "مفوتر 4 Extra", price_sar: 411, general_gb: null, social_gb: null, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+    - {id: stc_max, name: "مفوتر Max", price_sar: 920, general_gb: null, social_gb: null, source: "https://www.stc.com.sa/en/personal/mobile/packages/postpaid.html"}
+  mobily:
+    - {id: mobily_65, name: "مفوتر 65", price_sar: 74.75, general_gb: 8, social_gb: 0, source: "https://mobily.sa/wps/portal/web/personal/eshop/normal-sim"}
+    - {id: mobily_100, name: "مفوتر 100", price_sar: 115, general_gb: 20, social_gb: 0, source: "https://mobily.sa/wps/portal/web/personal/eshop/normal-sim"}
+    - {id: mobily_200, name: "مفوتر 200", price_sar: 230, general_gb: 97, social_gb: null, source: "https://mobily.sa/wps/portal/web/personal/mobily-plans/postpaid-plans/voice-postpaid-plans/details/postpaid%20200/postpaid%20200"}
+    - {id: mobily_300, name: "مفوتر 300", price_sar: 345, general_gb: 150, social_gb: 0, source: "https://mobily.sa/wps/portal/web/personal/eshop/normal-sim"}
+    - {id: mobily_400, name: "مفوتر 400", price_sar: 460, general_gb: null, social_gb: null, source: "https://mobily.sa/wps/portal/web/personal/eshop/normal-sim"}
+  zain:
+    - {id: zain_80, name: "مفوتر 80", price_sar: 80, general_gb: 10, social_gb: 15, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_120, name: "مفوتر 120", price_sar: 120, general_gb: 30, social_gb: 45, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_180, name: "مفوتر 180", price_sar: 180, general_gb: 65, social_gb: null, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_250, name: "مفوتر 250", price_sar: 250, general_gb: 95, social_gb: null, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_420, name: "مفوتر 420", price_sar: 420, general_gb: null, social_gb: null, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_650, name: "مفوتر 650", price_sar: 650, general_gb: null, social_gb: null, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+    - {id: zain_black, name: "بلاك", price_sar: 1000, general_gb: null, social_gb: null, source: "https://shop.sa.zain.com/ar/mobile-plans/voice/postpaid-voice-plans/postpaid"}
+# Payment offers (team decisions 2026-12-07 and 2026-12-08)
+# Moving to prepaid is suggested to struggling payers only: the first recharge is paid in full,
+# and the overdue amount is split into the same interest-free installments (rule in core.offers).
+offers:
+  installment_months: [3, 6, 9]       # no interest
+  essentials_days: 7                  # essentials mode before any suspension (assumed)

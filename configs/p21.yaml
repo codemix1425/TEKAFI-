@@ -1,0 +1,51 @@
+# P2.1: censoring-aware demand forecasting. Written BEFORE any P2.1 model was trained or evaluated.
+seed: 42
+quantiles: [0.1, 0.5, 0.9]
+horizons_h: [6, 12, 24, 48, 72, 168]      # + "renewal" (same as P2)
+features: D_quantile                       # the same 48 features as qsep (P2): only the TARGET changes
+fit_sample: 300000                         # same as qsep
+
+# Method (the simplest sound one, see PLAN.md P2.1): period-level decomposition of every window.
+# - arrived period with the kind's balance > 0 at its end: served = demand (exact)
+# - arrived period with the kind's balance at 0 (CENSORED by exhaustion): demand unknown, >= served.
+#   Imputed: one draw from the same customer's demand of the same kind in the same 6-hour slot,
+#   arrived and uncensored, from the 7 days before that period (28 days if fewer than 3 donors,
+#   all earlier history if none); the draw must be >= the period's served amount (donors below it
+#   are dropped; none left -> the served amount, flagged as a lower bound).
+# - LOST record (never arrived): a different mechanism (observation layer, not the balance):
+#   imputed by an unconditional draw from the same donors (no truncation), flagged separately.
+# - record arrived after the cutoff (fit roles): window left out, as in P2 (depends on time only).
+# Assumption (stated, not tested on the hidden demand before the results): given the customer's
+# recent demand in that slot, demand in a zero-balance period does not depend on being at zero.
+# Violated if customers ration when the balance runs low: then the imputation overstates.
+imputation: {donor_days: 7, donor_days_fallback: 28, min_donors: 3, seed: 7}
+mc: {sims: 200, variants: [recency, hybrid_7d, hybrid_impR, hybrid_imp7d], primary_hybrid: hybrid_impR}
+
+evaluation:
+  direct_rows: full validation, mature, eligible at t (unweighted, one row per snapshot)
+  mc_rows: the P2 reference rows (1,930 mature of the 2,000 weighted snapshots)
+  demand_truth: hidden simulated demand (synthetic evaluation only); observed ok windows reported too
+  shortage_truth: behavioural replay without future purchases (btruth), as in P2
+  high_usage: top quartile of general_avg_14d_mb + social_avg_14d_mb on the evaluated rows
+  cold_start: short own history (< 3 full days in 28)
+  bootstrap: {resamples: 300, seed: 0}     # paired, by customer
+  interval_alpha: 0.2
+
+acceptance:
+  demand:          # qimp replaces qsep as the direct demand model only if ALL hold (full validation)
+    renewal_pinball_true_reduction_min: 0.10   # mean of general and social, CI of the difference excludes 0
+    renewal_coverage_true_range: [0.70, 0.90]  # mean of general and social
+    censored_windows_pinball_true_better: true # renewal, CI excludes 0
+    short_horizons_not_worse: true             # 6..72 h: pinball (true) not significantly worse at any horizon
+    renewal_abs_bias_lower: true               # |mean P50 - true| lower, mean of general and social
+  hybrid:          # hybrid_impR replaces hybrid_7d as the shortage estimator only if ALL hold (MC rows)
+    shortage_pinball_or_mae_better: true       # shortage pinball P50 or shortage MAE (when short) lower, CI excludes 0
+    shortage_neither_worse: true               # neither of the two significantly higher
+    date_interval_score_not_worse: true        # not significantly higher
+    brier_renewal_not_worse: true              # not significantly higher
+  # hybrid_imp7d is reported but cannot be adopted in this phase (one primary comparison).
+  # If nothing passes: hybrid_7d stays, and the next step (after approval) is change detection, then
+  # rolling horizon.
+  date_display:    # sep's date shown only when it passes its confidence rule (tau from cal_fit, P2)
+    consistency_rule: "also require the shortage estimator's P(exhaustion before renewal) >= 0.5"
+    adopt_consistency_rule_if: "median error of shown dates <= 24 h AND false dates (shown, no exhaustion) not higher"

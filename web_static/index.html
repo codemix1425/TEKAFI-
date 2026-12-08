@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تكفي؟ | Will It Last?</title>
+<link rel="icon" type="image/svg+xml" href="static/icon.svg">
+<link rel="stylesheet" href="static/fonts.css">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="static/logo.svg" class="logo-img" alt="تكفي؟"></div>
+  <span class="vsep" aria-hidden="true"></span>
+  <nav>
+    <div class="tab-wrap">
+      <button class="tab active" data-view="customer" id="tab-cust" aria-haspopup="listbox">العميل<span id="cust-cur"></span> <span class="caret">▾</span></button>
+      <div id="cust-menu" class="cust-menu hidden" role="listbox"></div>
+    </div>
+    <button class="tab" data-view="operator">المشغّل</button>
+  </nav>
+  <div class="mode" id="mode" role="tablist" aria-label="نوع الاشتراك">
+    <button data-mode="pre" class="active">مسبق الدفع</button><button data-mode="post">مفوتر</button>
+  </div>
+  <div class="clock" id="clock"></div>
+</header>
+
+<main>
+<!-- ============================ customer ============================ -->
+<section id="view-customer" class="view">
+  <div class="picker card">
+    <select id="cust" hidden></select>
+    <div class="hello" id="hello"></div>
+    <div class="slider">
+      <label for="at">الوقت داخل الدورة: <b id="at-label"></b></label>
+      <input type="range" id="at" min="0" max="100" step="1">
+      <div class="hint">حرّك الوقت لتشوف كيف يتغير الخطر والتوصية مع وصول البيانات. النموذج ما يشوف إلا اللي وصل قبل هذا الوقت.</div>
+    </div>
+  </div>
+
+  <div class="hero card" id="hero">
+    <div class="answer" id="answer">…</div>
+    <div class="sub" id="answer-sub"></div>
+    <div class="kpis">
+      <div class="kpi"><span>احتمال النفاد قبل التجديد</span><b id="k-risk">–</b><small id="k-risk-note"></small></div>
+      <div class="kpi"><span>متى ينفد؟</span><b id="k-date">–</b><small id="k-date-note"></small></div>
+      <div class="kpi"><span>باقي على التجديد</span><b id="k-days">–</b><small id="k-renew"></small></div>
+      <div class="kpi"><span>كم تحتاج زيادة؟</span><b id="k-need">–</b><small>النطاق P10–P90 للعجز</small></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>الرصيد</h3>
+      <div id="balance"></div>
+      <h3>حدّك اليومي بدون شراء</h3>
+      <div id="budget"></div>
+    </div>
+    <div class="card">
+      <h3>التوصية</h3>
+      <div id="rec">…</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>الاستهلاك اليومي والتوقع حتى التجديد</h3>
+    <div id="chart" class="chart"></div>
+    <div class="legend"><span class="sw sw-g"></span>عام <span class="sw sw-s"></span>سوشيال <span class="sw sw-f"></span>المتوقع (P10–P90 والوسيط) <span class="sw sw-b"></span>شراء إضافة</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>ليش؟ أهم الأسباب</h3>
+      <div id="why"></div>
+    </div>
+    <div class="card">
+      <h3>ماذا لو؟</h3>
+      <div class="whatif">
+        <label>تغيير الاستهلاك: <b id="wi-red-l">0%</b>
+          <input type="range" id="wi-red" min="-50" max="100" step="5" value="0"></label>
+        <label>شراء إضافة الآن
+          <select id="wi-addon"><option value="">بدون</option></select></label>
+        <div id="wi-out" class="wi-out">…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>باقتك المناسبة لاستهلاكك</h3>
+      <div id="plans">…</div>
+    </div>
+    <div class="card">
+      <h3>تنبيهاتي (أنت تحدد متى)</h3>
+      <div class="prefs">
+        <div class="sens" id="al-sens"></div>
+        <div class="hint" id="al-note"></div>
+        <label>نبّهني قبل النفاد المتوقع بـ
+          <select id="al-days"></select></label>
+        <label>نبّهني لما يبقى من الإنترنت العام
+          <select id="al-bal"></select></label>
+        <label>كرّر التذكير
+          <select id="al-rep"></select></label>
+      </div>
+      <div id="al-out" class="alerts"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>بصمتك الرقمية (آخر 28 يوم)</h3>
+    <div id="dna" class="dna"></div>
+  </div>
+</section>
+
+<!-- ============================ operator ============================ -->
+<section id="view-operator" class="view hidden">
+  <div class="grid2">
+    <div class="card">
+      <h3>توزيع الخطر الآن</h3>
+      <div id="op-bins"></div>
+      <div id="op-sum" class="hint"></div>
+    </div>
+    <div class="card">
+      <h3>العملاء الأعلى خطرًا</h3>
+      <div id="op-list" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ postpaid: customer ============================ -->
+<section id="view-post-customer" class="view hidden">
+  <div class="card picker">
+    <div class="hello" id="p-hello"></div>
+    <div class="hint" id="p-story"></div>
+  </div>
+
+  <div class="hero card" id="p-hero">
+    <div class="answer" id="p-answer">…</div>
+    <div class="sub" id="p-sub"></div>
+    <div class="kpis">
+      <div class="kpi"><span>فاتورتك المتوقعة</span><b id="pk-bill">–</b><small id="pk-bill-n"></small></div>
+      <div class="kpi"><span>متى متوقع تتعدى باقتك؟</span><b id="pk-exc">–</b><small id="pk-exc-n"></small></div>
+      <div class="kpi"><span>باقي على الفاتورة</span><b id="pk-days">–</b><small id="pk-days-n"></small></div>
+      <div class="kpi"><span>خطر تتجاوز باقتك</span><b id="pk-over">–</b><small id="pk-over-n"></small></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>استهلاكك هالشهر</h3>
+      <div id="p-usage"></div>
+      <h3 style="margin-top:14px">ليش فاتورتك كذا؟</h3>
+      <div id="p-why"></div>
+    </div>
+    <div class="card">
+      <h3>سقف فاتورتي وتنبيهاتي (أنت تحدد)</h3>
+      <div id="p-cap"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>الاستهلاك اليومي والتوقع حتى الفاتورة</h3>
+    <div id="p-chart" class="chart"></div>
+    <div class="legend"><span class="sw sw-g"></span>عام <span class="sw sw-s"></span>سوشيال <span class="sw sw-f"></span>المتوقع (P10–P90 والوسيط)</div>
+  </div>
+
+  <div class="card">
+    <h3>بناءً على استهلاكك: باقتك المناسبة</h3>
+    <div id="p-fit"></div>
+  </div>
+
+  <div class="card" id="p-offers-card">
+    <h3>متأخراتك: حلول بدل الإيقاف</h3>
+    <div id="p-offers"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>فواتيري ومدفوعاتي</h3>
+      <div id="p-pay"></div>
+    </div>
+    <div class="card">
+      <h3>ملخص شهرك</h3>
+      <div id="p-wrap"></div>
+    </div>
+  </div>
+
+  <div class="note" id="p-assume"></div>
+</section>
+
+<!-- ============================ postpaid: operator ============================ -->
+<section id="view-post-operator" class="view hidden">
+  <div class="grid2">
+    <div class="card">
+      <h3>صدمة الفواتير هالشهر</h3>
+      <div id="po-shock"></div>
+    </div>
+    <div class="card">
+      <h3>سلوك السداد <span class="pill">توضيحي</span></h3>
+      <div id="po-seg"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>بدل الإيقاف: وين يروح العملاء المتأخرين؟</h3>
+    <div id="po-overdue"></div>
+  </div>
+  <div class="card">
+    <h3>الإنذار المبكر للسداد</h3>
+    <div id="po-list" class="list"></div>
+  </div>
+  <div class="note" id="po-note"></div>
+</section>
+</main>
+<footer><div class="rights">© 2026 جميع الحقوق محفوظة لـ «تكفي؟»</div>بيانات اصطناعية لأغراض الهاكثون. كل رقم يُحسب بالنموذج والمحرك من البيانات المتاحة حتى وقت التوقع.</footer>
+<script src="static/config.js"></script>
+<script src="static/app.js"></script>
+<script src="static/postpaid.js"></script>
+<script src="static/bot.js"></script>
+</body>
+</html>

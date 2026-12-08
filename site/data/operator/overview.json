@@ -1,0 +1,1 @@
+{"at":"2027-04-15T00:00:00","customers":1498,"alerts":190,"alert_threshold":0.88,"risk_bins":[{"from":0,"to":0.1,"customers":949},{"from":0.1,"to":0.3,"customers":153},{"from":0.3,"to":0.5,"customers":55},{"from":0.5,"to":0.7,"customers":60},{"from":0.7,"to":0.88,"customers":91},{"from":0.88,"to":1.0,"customers":190}],"operators":{"stc":678,"mobily":450,"zain":370}}

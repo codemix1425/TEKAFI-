@@ -1,0 +1,41 @@
+# P2: direct multi-horizon and time-to-event forecasting. Written BEFORE any P2 result was seen.
+seed: 42
+horizons_h: [6, 12, 24, 48, 72, 168]          # + "renewal" (until the end of the cycle)
+quantiles: [0.1, 0.5, 0.9]
+features: D_quantile                          # 46 base features + the "pattern" group (P1)
+reference: {mc_strategy: recency, rows: forecast_validation_rows (2000 weighted validation snapshots), sims: 200}
+
+# Target (deployable): first OBSERVED exhaustion (general balance 0 in an arrived record) under the
+# usual purchase behaviour. Checked on the reference rows: it agrees with the simulated
+# no-future-purchase exhaustion in 100% of yes/no and 95% of exact times (lost zero records delay
+# detection). Never the deficit. Hidden intent/demand: diagnostics only.
+
+roles:          # P1 roles; the P1 confirmation half is spent and NOT used in P2
+  fit: train_fit
+  early_stopping: train_es
+  calibration: cal_fit          # interval margins and the "show the date" rule of the new models
+  selection: validation         # choice between P2 variants and the final comparison
+independent_confirmation: none  # no unused development customers remain; stated in the report
+
+hazard_intervals_h: [0, 6, 12, 24, 48, 72, 120, 168, 240, 336]   # last interval runs to renewal
+conditioned_grid_h: [6, 12, 18, 24, 36, 48, 72, 96, 120, 168, 240, 336]
+max_fit_snapshots: 150000       # stacked (conditioned / hazard) models: customers sampled
+bootstrap: {resamples: 300, seed: 0}
+
+acceptance:     # on the reference rows (mature labels), observed target, paired customer bootstrap
+  date:         # a direct date model replaces Monte Carlo for the date only if ALL hold
+    mae_exhausting_reduction_min: 0.10      # >= 10% lower MAE on exhausting snapshots, CI of the difference excludes 0
+    interval_score_better: true             # time interval score (alpha 0.2) lower, CI excludes 0
+    coverage_exhausting_range: [0.70, 0.90] # calibrated P10-P90 on exhausting snapshots
+    width_not_wider: true                   # median calibrated width (exhausting) <= the reference's
+    shown_share_not_lower: true             # displayable dates (shown dates' median error <= 24 h) >= reference
+  horizons:     # direct horizon probabilities replace the paths' probabilities only if
+    brier_better_min_horizons: 5            # Brier lower with CI excluding 0 at >= 5 of 7 horizons
+    brier_worse_max_horizons: 0             # and significantly worse at none
+  demand:       # cumulative demand quantiles
+    pinball_reduction_min: 0.05             # >= 5% lower mean pinball to renewal (true demand, simulation) with CI excluding 0
+    coverage_range: [0.70, 0.90]
+  hybrid_mc:    # rescaled paths replace the plain bootstrap only if
+    date_or_interval_score_better: true     # date MAE or time interval score better (CI excludes 0)
+    shortage_mae_not_worse: true            # shortage MAE (simulation) not significantly worse
+  variant_choice: mean rank of (date interval score, mean Brier over horizons) on validation; ties -> separate models (simplest)

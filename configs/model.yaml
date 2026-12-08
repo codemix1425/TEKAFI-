@@ -1,0 +1,22 @@
+# Phase 5 experiment settings. Fixed in advance: no tuning on the test set.
+seed: 42
+classifier:              # P(general allowance exhausted before renewal | snapshot)
+  params: {objective: binary, learning_rate: 0.05, num_leaves: 63, min_child_samples: 200,
+           feature_fraction: 0.8, bagging_fraction: 0.7, bagging_freq: 1, lambda_l2: 1.0, verbose: -1}
+  num_boost_round: 3000
+  early_stopping: 100    # on the validation customers
+  max_train_rows: 1500000
+quantile:                # usage per 6-hour period from t to renewal, trained on uncensored windows
+  alphas: [0.1, 0.5, 0.9]
+  params: {objective: quantile, learning_rate: 0.05, num_leaves: 63, min_child_samples: 200,
+           feature_fraction: 0.8, bagging_fraction: 0.7, bagging_freq: 1, verbose: -1}
+  num_boost_round: 2000
+  early_stopping: 100
+  max_train_rows: 600000
+ablation:                # classifier retrained without each group, scored on validation
+  groups: [changepoint, seasonality, personalization, balance]
+  max_train_rows: 600000
+# comparison points (thresholds always chosen on validation)
+match_recall_24h: [0.80, 0.90]
+match_false_alert_rate: [0.10, 0.20]
+aspirational: {recall_24h: 0.90, false_alert_rate: 0.10}
