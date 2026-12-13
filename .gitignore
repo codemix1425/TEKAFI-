@@ -9,3 +9,7 @@ site/_shot.html
 .env
 node_modules/
 .next/
+PLAN.md
+experiments/
+data/generated/
+.env
